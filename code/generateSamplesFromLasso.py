@@ -20,10 +20,21 @@ participants = pd.read_csv(os.path.join('/','media','zjpeters','Expansion','sorX
 
 sample = stanly.importXeniumData(os.path.join(sourcedata, 'sample-01'))
 processedSample = stanly.processXeniumData(sample, 0, rawdata)
+processedSample['resolutionRatio'] = 0.1
 del(sample)
 #%% use lasso tool
 
 sampleIdx = 0
 lasso = stanly.SelectUsingLasso(processedSample, f"{participants['participant_id'][sampleIdx]}", rawdata)
 lasso.applyLasso()
+lassoSample = lasso.outputMaskedSample(processedSample)
+
+sampleIdx = 2
+lasso = stanly.SelectUsingLasso(processedSample, f"{participants['participant_id'][sampleIdx]}", rawdata)
+lasso.applyLasso()
+if participants['flip'][sampleIdx] == 1:
+    flipBool = True
+else:
+    flipBool = False
+lasso.rotate(participants['deg_rot'][sampleIdx], flip=flipBool)
 lassoSample = lasso.outputMaskedSample(processedSample)
