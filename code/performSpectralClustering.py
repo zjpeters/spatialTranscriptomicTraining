@@ -31,12 +31,14 @@ experiment = {'sample-id': participants['participant_id'].to_numpy(),
 # for sampleIdx in range(len(participants['participant_id'])):
 #     print(sampleIdx)
 processedSamples = {}
-for sampleIdx, subID in enumerate(participants['participant_id']):
-    processedSamples[sampleIdx] = stanly.loadProcessedXeniumSample(os.path.join(rawdata, subID))
+# for sampleIdx, subID in enumerate(participants['participant_id']):
+    # processedSamples[sampleIdx] = stanly.loadProcessedXeniumSample(os.path.join(rawdata, subID))
+
+processedSamples[0] = stanly.loadProcessedXeniumSample(os.path.join(rawdata, participants['participant_id'][0]))
 
 #%% spectral clustering on all samples
 
 for sampleIdx in range(len(processedSamples)):
     for k in range(10, 16):
         plt.close('all')
-        stanly.performSpectralClustering(processedSamples[sampleIdx], k=k)
+        x = stanly.performSpectralClustering(processedSamples[sampleIdx], k=k)
