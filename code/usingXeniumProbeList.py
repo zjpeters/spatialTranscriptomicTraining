@@ -51,7 +51,7 @@ for cellType in uniAnn:
     for gene in cellTypeDF['Genes']:
         cellTypeGeneList.append([gene, str(processedSamples[0]['geneList'].index(gene))])
     xeniumProbeDict[cellType] = np.array(cellTypeGeneList)
-    
+#%% import function
 def associateGeneListsWithClusters(processedSample, clusterIDs, dictOfGeneLists, geneListNames=None, minFoldChange=3, markerSize=1, figureSize=None, saveDir=None):
     """
     SUMMARY.
