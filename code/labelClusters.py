@@ -215,8 +215,8 @@ def associateGeneListsWithClusters(processedSample, clusterIDs, dictOfGeneLists,
         ax[0,columnIdx].imshow(processedSample['tissueImageProcessed'],cmap='gray_r')
         scatterAx = ax[0,columnIdx].scatter(processedSample['processedTissuePositionList'][clusterIdx,0], processedSample['processedTissuePositionList'][clusterIdx,1], s=markerSize, linewidth=0)
         ax[0, 0].set_ylabel('Assigned cluster', rotation='horizontal', horizontalalignment='right', fontsize=5, fontweight='bold')
-        for rowIdx, cellType in enumerate(cellTypeGeneLists): 
-            geneMask = np.array(cellTypeGeneLists[cellType][:,1], dtype='int32')
+        for rowIdx, cellType in enumerate(dictOfGeneLists): 
+            geneMask = np.array(dictOfGeneLists[cellType][:,1], dtype='int32')
             cellTypeMatrix = geneMatrixZScore[:, clusterIdx]
             cellTypeMatrix = cellTypeMatrix[geneMask, :]
             cellTypeMatrixMeanZScore = np.squeeze(np.array(np.mean(cellTypeMatrix, axis=0)))
