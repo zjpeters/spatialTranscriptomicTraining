@@ -160,3 +160,31 @@ layerList['L2 IT ENTm'] = xeniumProbeDict['L2 IT ENTm']
 
 
 x = associateGeneListsWithClusters(processedSamples[0], clusterDF['cluster_labels'], layerList)
+
+#%% create sub-list
+
+layerList = {}
+
+listOfL23Layers = ['L2 IT ENTl', 'L2 IT ENTm', 'L2/3 IT CTX', 'L2/3 IT ENTl', 'L2/3 IT RHP', 'L3 IT ENT']
+layerList['L2/3 IT'] = np.empty([0,2])
+
+for layerKey in listOfL23Layers:
+    layerList['L2/3 IT'] = np.append(layerList['L2/3 IT'], xeniumProbeDict[layerKey], axis=0)
+
+listOfL45Layers = ['L4 RSP-ACA', 'L4/5 IT CTX', 'L5 IT CTX', 'L5 NP CTX', 'L5 PPP', 'L5 PT CTX']
+layerList['L4/5'] = np.empty([0,2])
+
+for layerKey in listOfL45Layers:
+    layerList['L4/5'] = np.append(layerList['L4/5'], xeniumProbeDict[layerKey], axis=0)
+
+
+listOfL6Layers = ['L6 CT CTX', 'L6 IT ENTl', 'L6b CTX', 'L6b/CT ENT']
+layerList['L6'] = np.empty([0,2])
+
+for layerKey in listOfL6Layers:
+    layerList['L6'] = np.append(layerList['L6'], xeniumProbeDict[layerKey], axis=0)
+
+
+
+x = associateGeneListsWithClusters(processedSamples[0], clusterDF['cluster_labels'], layerList)
+
