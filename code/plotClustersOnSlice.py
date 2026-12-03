@@ -92,7 +92,10 @@ plt.show()
 
 #%% turn into function and run for all samples
 plt.close('all')
-def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation):
+def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation, dataToPlot, colormap=None):
+    # if dataToPlot == None:
+    #     dataToPlot = sampleForDisplay['cluster_color']
+
     #the barcode mask can be used to mask the coordinates
     barcodeMask = [x in sampleForDisplay['barcodeList'] for x in origSample['barcodeList']]
     rotatedCoordinates, rotatedImage, _ = stanly.rotateTissuePoints(origSample['processedTissuePositionList'], origSample['tissueImageProcessed'], degreesOfRotation)
@@ -101,12 +104,15 @@ def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation):
     yCentroid = np.mean(rotatedCoordinates[barcodeMask, 1])
     fig, ax = plt.subplots()
     ax.imshow(rotatedImage, cmap='gray_r')
-    ax.scatter(rotatedCoordinates[barcodeMask, 0], rotatedCoordinates[barcodeMask, 1], c=sampleForDisplay['cluster_color'], linewidth=0, s=2)
-    ax.scatter(xCentroid, yCentroid)
+    ax.scatter(rotatedCoordinates[barcodeMask, 0], rotatedCoordinates[barcodeMask, 1], c=dataToPlot, cmap=colormap, linewidth=0, s=2)
+    # ax.scatter(xCentroid, yCentroid)
     plt.xlim(xCentroid - 256, xCentroid + 256)
     # reverse the order of the ylim because we're plotting an image in euclidean space
     plt.ylim(yCentroid + 256, yCentroid - 256)
     plt.show()
     
 for sampleIdx in range(len(processedSamples)):
-    plotClustersOnOriginalImage(processedSamples[sampleIdx], experiment['rotation'][sampleIdx])
+    plotClustersOnOriginalImage(processedSamples[sampleIdx], experiment['rotation'][sampleIdx], processedSamples[sampleIdx]['cluster_color'])
+    
+#%% plot something besides clusters
+plotClustersOnOriginalImage(processedSamples[0], experiment['rotation'][0], dataToPlot=np.squeeze(np.array(processedSamples[0]['geneMatrixLog2'][50, :].todense())), colormap='Reds')
