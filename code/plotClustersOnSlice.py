@@ -91,7 +91,7 @@ plt.ylim(yCentroid + 256, yCentroid - 256)
 plt.show()
 
 #%% turn into function and run for all samples
-
+plt.close('all')
 def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation):
     #the barcode mask can be used to mask the coordinates
     barcodeMask = [x in sampleForDisplay['barcodeList'] for x in origSample['barcodeList']]
