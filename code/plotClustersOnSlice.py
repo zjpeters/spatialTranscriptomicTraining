@@ -12,6 +12,7 @@ sys.path.insert(0, "/home/zjpeters/Documents/stanly/code")
 import stanly
 from matplotlib import pyplot as plt
 import numpy as np
+import matplotlib.cm as cm
 sourcedata = os.path.join('/','media','zjpeters','Expansion','sorXeniumJyoti','sourcedata')
 rawdata = os.path.join('/','media','zjpeters','Expansion', 'trainingST', 'rawdata')
 derivatives = os.path.join('/','media','zjpeters','Expansion', 'trainingST', 'derivatives')
@@ -41,6 +42,19 @@ for sampleIdx, subID in enumerate(participants['participant_id']):
     # update to where you have your "{subjectID}_cluster_information.csv
 
 origSample = stanly.loadProcessedXeniumSample(os.path.join(rawdata, 'sample-01'))
+
+#%% add unified cluster numbers to processedSamples
+
+clusterLabellingInfo = pd.read_excel(os.path.join(derivatives, 'Xenium_Zeru_Labeling_Cluster.ods'), engine="odf")
+
+for sampleIdx in range(len(processedSamples)):
+    shortClustDF = clusterLabellingInfo[clusterLabellingInfo['sample_idx'] == sampleIdx].reset_index()
+    newClusterLabels = np.empty_like(processedSamples[sampleIdx]['cluster_labels'])
+    for i in range(k):
+        clusterIdx = np.where(processedSamples[sampleIdx]['cluster_labels'] == i)[0]
+        newLabel = shortClustDF['shared_name'][shortClustDF['own_cluster'] == i]
+        newClusterLabels[clusterIdx] = newLabel
+    processedSamples[sampleIdx]['shared_name'] = newClusterLabels
 #%% create function to plot single sample information onto image from original sample
 """
 Need to:
@@ -92,7 +106,8 @@ plt.show()
 
 #%% turn into function and run for all samples
 plt.close('all')
-def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation, dataToPlot, colormap=None):
+def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation, dataToPlot, 
+                                colormap=None, saveName=None, markerSize=2):
     # if dataToPlot == None:
     #     dataToPlot = sampleForDisplay['cluster_color']
 
@@ -104,15 +119,32 @@ def plotClustersOnOriginalImage(sampleForDisplay, degreesOfRotation, dataToPlot,
     yCentroid = np.mean(rotatedCoordinates[barcodeMask, 1])
     fig, ax = plt.subplots()
     ax.imshow(rotatedImage, cmap='gray_r')
-    ax.scatter(rotatedCoordinates[barcodeMask, 0], rotatedCoordinates[barcodeMask, 1], c=dataToPlot, cmap=colormap, linewidth=0, s=2)
+    ax.scatter(rotatedCoordinates[barcodeMask, 0], rotatedCoordinates[barcodeMask, 1], c=dataToPlot, cmap=colormap, linewidth=0, s=markerSize)
     # ax.scatter(xCentroid, yCentroid)
+    ax.set_xticks([])
+    ax.set_yticks([])
     plt.xlim(xCentroid - 256, xCentroid + 256)
     # reverse the order of the ylim because we're plotting an image in euclidean space
     plt.ylim(yCentroid + 256, yCentroid - 256)
+    plt.title(sampleForDisplay['sampleID'])
     plt.show()
+    if saveName != None:
+        plt.savefig(saveName, dpi=300)
     
 for sampleIdx in range(len(processedSamples)):
     plotClustersOnOriginalImage(processedSamples[sampleIdx], experiment['rotation'][sampleIdx], processedSamples[sampleIdx]['cluster_color'])
     
 #%% plot something besides clusters
 plotClustersOnOriginalImage(processedSamples[0], experiment['rotation'][0], dataToPlot=np.squeeze(np.array(processedSamples[0]['geneMatrixLog2'][50, :].todense())), colormap='Reds')
+
+#%% plot cluster information with shared names
+
+colors = cm.tab20b(processedSamples[0]['shared_name'].astype(float) / 20)
+plotClustersOnOriginalImage(processedSamples[0], experiment['rotation'][0], colors, 
+                            saveName=os.path.join(derivatives, f'{processedSamples[0]["sampleID"]}_clusters.png'))
+#%% loop over samples
+
+orderedColorList = cm.tab20b(np.arange(20).astype(float) / 20)
+for sampleIdx in range(3):
+    colors = cm.tab20b(processedSamples[sampleIdx]['shared_name'].astype(float) / 20)
+    plotClustersOnOriginalImage(processedSamples[sampleIdx], experiment['rotation'][sampleIdx], colors, saveName=os.path.join(derivatives, f'{processedSamples[0]["sampleID"]}_clusters.png'), markerSize=1)
